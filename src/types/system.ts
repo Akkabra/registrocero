@@ -32,6 +32,8 @@ export type EpisodeStage =
   | 'TERMINADO';
 
 export type ArchiveCategory =
+  | 'Clip TikTok'
+  | 'Video'
   | 'Imagen'
   | 'Ilustración'
   | 'Personaje'
@@ -42,6 +44,16 @@ export type ArchiveCategory =
   | 'Referencia'
   | 'Prompt'
   | 'Documento';
+
+export type ClipRole =
+  | 'Hook 0-3s'
+  | 'A-Roll'
+  | 'B-Roll'
+  | 'Transición'
+  | 'Remate'
+  | 'Otro';
+
+export type ClipAspectRatio = '9:16' | '16:9' | '1:1' | 'Otro';
 
 export interface JournalEntrySummary {
   id: string;
@@ -129,6 +141,9 @@ export interface LabEpisodePreview {
   code: string;
   title: string;
   description?: string;
+  hookText?: string;
+  ctaText?: string;
+  targetWpm?: number;
   script?: string;
   productionNotes?: string;
   stage: EpisodeStage;
@@ -153,6 +168,11 @@ export interface ArchiveAssetItem {
   promptText?: string;
   externalUrl?: string;
   linkedEpisodeCode?: string;
+  durationSeconds?: number;
+  clipRole?: ClipRole;
+  trimStartSec?: number;
+  trimEndSec?: number;
+  aspectRatio?: ClipAspectRatio;
   hasLocalBlob: boolean;
   createdAt: string;
 }

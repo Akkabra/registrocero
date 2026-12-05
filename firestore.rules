@@ -191,9 +191,9 @@ service cloud.firestore {
         'createdAt', 'updatedAt'
       ])
         && data.keys().hasOnly([
-          'ownerId', 'code', 'title', 'description', 'script', 'productionNotes',
-          'stage', 'estimatedDuration', 'scenes', 'aiPrompts', 'linkedAssetIds',
-          'createdAt', 'updatedAt'
+          'ownerId', 'code', 'title', 'description', 'hookText', 'ctaText', 'targetWpm',
+          'script', 'productionNotes', 'stage', 'estimatedDuration', 'scenes',
+          'aiPrompts', 'linkedAssetIds', 'createdAt', 'updatedAt'
         ])
         && data.ownerId is string
         && data.ownerId == userId
@@ -202,6 +202,9 @@ service cloud.firestore {
         && data.code is string && data.code.size() >= 2 && data.code.size() <= 20
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
         && data.description is string && data.description.size() <= 1000
+        && (!('hookText' in data) || (data.hookText is string && data.hookText.size() <= 500))
+        && (!('ctaText' in data) || (data.ctaText is string && data.ctaText.size() <= 300))
+        && (!('targetWpm' in data) || (data.targetWpm is number && data.targetWpm >= 80 && data.targetWpm <= 240))
         && data.script is string && data.script.size() <= 16000
         && data.productionNotes is string && data.productionNotes.size() <= 3000
         && data.stage in ['IDEA', 'GUION', 'STORYBOARD', 'PRODUCCIÓN', 'EDICIÓN', 'TERMINADO']
@@ -221,6 +224,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'ownerId', 'title', 'folder', 'category', 'tags', 'mimeType',
           'sizeBytes', 'notes', 'promptText', 'externalUrl', 'linkedEpisodeCode',
+          'durationSeconds', 'clipRole', 'trimStartSec', 'trimEndSec', 'aspectRatio',
           'hasLocalBlob', 'createdAt', 'updatedAt'
         ])
         && data.ownerId is string
@@ -229,7 +233,7 @@ service cloud.firestore {
         && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
         && data.folder is string && data.folder.size() >= 1 && data.folder.size() <= 60
-        && data.category in ['Imagen', 'Ilustración', 'Personaje', 'Animación', 'Audio', 'SFX', 'Logotipo', 'Referencia', 'Prompt', 'Documento']
+        && data.category in ['Clip TikTok', 'Video', 'Imagen', 'Ilustración', 'Personaje', 'Animación', 'Audio', 'SFX', 'Logotipo', 'Referencia', 'Prompt', 'Documento']
         && data.tags is list && data.tags.size() <= 5 && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 32))
         && data.mimeType is string && data.mimeType.size() <= 80
         && data.sizeBytes is number && data.sizeBytes >= 0
@@ -237,6 +241,11 @@ service cloud.firestore {
         && (!('promptText' in data) || (data.promptText is string && data.promptText.size() <= 3000))
         && (!('externalUrl' in data) || (data.externalUrl is string && data.externalUrl.size() <= 500))
         && (!('linkedEpisodeCode' in data) || (data.linkedEpisodeCode is string && data.linkedEpisodeCode.size() <= 20))
+        && (!('durationSeconds' in data) || (data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 3600))
+        && (!('clipRole' in data) || data.clipRole in ['Hook 0-3s', 'A-Roll', 'B-Roll', 'Transición', 'Remate', 'Otro'])
+        && (!('trimStartSec' in data) || (data.trimStartSec is number && data.trimStartSec >= 0 && data.trimStartSec <= 3600))
+        && (!('trimEndSec' in data) || (data.trimEndSec is number && data.trimEndSec >= 0 && data.trimEndSec <= 3600))
+        && (!('aspectRatio' in data) || data.aspectRatio in ['9:16', '16:9', '1:1', 'Otro'])
         && data.hasLocalBlob is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -401,8 +410,9 @@ service cloud.firestore {
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'code', 'title', 'description', 'script', 'productionNotes',
-            'stage', 'estimatedDuration', 'scenes', 'aiPrompts', 'linkedAssetIds', 'updatedAt'
+            'code', 'title', 'description', 'hookText', 'ctaText', 'targetWpm',
+            'script', 'productionNotes', 'stage', 'estimatedDuration', 'scenes',
+            'aiPrompts', 'linkedAssetIds', 'updatedAt'
           ]);
         allow delete: if isValidId(userId) && isValidId(episodeId) && isOwner(userId);
       }
@@ -423,7 +433,8 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'title', 'folder', 'category', 'tags', 'notes', 'promptText',
-            'externalUrl', 'linkedEpisodeCode', 'updatedAt'
+            'externalUrl', 'linkedEpisodeCode', 'durationSeconds', 'clipRole',
+            'trimStartSec', 'trimEndSec', 'aspectRatio', 'updatedAt'
           ]);
         allow delete: if isValidId(userId) && isValidId(assetId) && isOwner(userId);
       }

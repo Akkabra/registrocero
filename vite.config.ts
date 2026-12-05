@@ -18,6 +18,7 @@ export default defineConfig(() => {
           name: 'REGISTRO CERO',
           short_name: 'REGISTRO 0',
           description: 'Sistema personal y estudio creativo. Dejar de perseguir. Empezar a observar.',
+          lang: 'es',
           theme_color: '#0A0A0A',
           background_color: '#0A0A0A',
           display: 'standalone',

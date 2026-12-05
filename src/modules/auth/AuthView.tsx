@@ -8,6 +8,7 @@ import { mapFirebaseAuthError, useAuth } from '../../context/AuthContext';
 type AuthMode = 'login' | 'register' | 'reset';
 
 const FIREBASE_PROVIDERS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`;
+const FIREBASE_DOMAINS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
 
 export function AuthView() {
   const {
@@ -25,23 +26,31 @@ export function AuthView() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [needsEmailSetup, setNeedsEmailSetup] = useState(false);
+  const [needsDomainSetup, setNeedsDomainSetup] = useState(false);
   const [notice, setNotice] = useState('');
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setError('');
     setNeedsEmailSetup(false);
+    setNeedsDomainSetup(false);
     setNotice('');
   };
 
   const handleGoogleSignIn = async () => {
     setError('');
     setNeedsEmailSetup(false);
+    setNeedsDomainSetup(false);
     setNotice('');
     setSubmitting(true);
     try {
       await signInWithGoogle();
     } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : '';
+      setNeedsDomainSetup(code === 'auth/unauthorized-domain');
       setError(mapFirebaseAuthError(err));
     } finally {
       setSubmitting(false);
@@ -361,6 +370,28 @@ export function AuthView() {
                       <span>Abrir proveedores de Firebase Console</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
+                  )}
+                  {needsDomainSetup && (
+                    <div className="space-y-1.5 text-[#F2F0E9]">
+                      <p>
+                        Añade el dominio{' '}
+                        <span className="text-[#F5C400]">
+                          {typeof window !== 'undefined'
+                            ? window.location.hostname
+                            : ''}
+                        </span>{' '}
+                        en Authorized domains:
+                      </p>
+                      <a
+                        href={FIREBASE_DOMAINS_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 underline hover:text-[#F5C400]"
+                      >
+                        <span>Abrir Authorized domains en Firebase Console</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
                   )}
                 </div>
               )}

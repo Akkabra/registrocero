@@ -1,10 +1,16 @@
 import { FolderPlus, Plus, Timer } from 'lucide-react';
 import { FormattedDateInfo } from '../../hooks/useCurrentDate';
-import { DashboardSnapshot, ModuleId, ProjectSummary } from '../../types/system';
+import {
+  ArchiveAssetItem,
+  DashboardSnapshot,
+  ModuleId,
+  ProjectSummary,
+} from '../../types/system';
 import { ActiveProjectsWidget } from './ActiveProjectsWidget';
 import { DailyThoughtCard } from './DailyThoughtCard';
 import { GoalsProgressWidget } from './GoalsProgressWidget';
 import { HabitSummaryWidget } from './HabitSummaryWidget';
+import { InboxCapture } from './InboxCapture';
 import { RecentEntriesWidget } from './RecentEntriesWidget';
 import { SystemStatePanel } from './SystemStatePanel';
 
@@ -17,6 +23,7 @@ interface DashboardViewProps {
   onToggleDemoMode: (useDemo: boolean) => void;
   onSaveDailyThought: (thought: string) => void;
   onToggleHabit: (habitId: string) => void;
+  onCaptureClip: (asset: ArchiveAssetItem) => Promise<void>;
   onOpenCreateEntry: () => void;
   onOpenCreateProject: () => void;
   onStartFocusForProject: (project: ProjectSummary) => void;
@@ -32,6 +39,7 @@ export function DashboardView({
   onToggleDemoMode,
   onSaveDailyThought,
   onToggleHabit,
+  onCaptureClip,
   onOpenCreateEntry,
   onOpenCreateProject,
   onStartFocusForProject,
@@ -143,6 +151,13 @@ export function DashboardView({
         snapshot={snapshot}
         loadingData={loadingData}
         onNavigate={onNavigate}
+      />
+
+      {/* Inbox de Captura rápida hacia Clips de Laboratorio */}
+      <InboxCapture
+        episodes={snapshot.episodes}
+        onCaptureClip={onCaptureClip}
+        onOpenLaboratorio={() => onNavigate('laboratorio')}
       />
 
       {/* Bloque principal asimétrico: Pensamiento + Pulso Creativo (7) / Hábitos (5) */}

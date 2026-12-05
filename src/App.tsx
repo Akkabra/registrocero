@@ -629,6 +629,30 @@ export default function App() {
     }
   };
 
+  const handleUpdateArchiveAsset = async (asset: ArchiveAssetItem) => {
+    const previous = currentSnapshot.archiveItems ?? [];
+    setTargetSnapshot((prev) => ({
+      ...prev,
+      archiveItems: (prev.archiveItems ?? []).map((a) =>
+        a.id === asset.id ? asset : a
+      ),
+    }));
+
+    if (isDemoMode) {
+      showToast('Clip / recurso actualizado en vista demo.');
+      return;
+    }
+
+    try {
+      await userWorkspaceService.updateArchiveAsset(user.uid, asset);
+      showToast('Ficha del clip guardada.');
+    } catch (error) {
+      console.error('Error updating archive asset:', error);
+      setCloudSnapshot((prev) => ({ ...prev, archiveItems: previous }));
+      showToast('No se pudo actualizar el recurso en Firestore.');
+    }
+  };
+
   const handleDeleteArchiveAsset = async (assetId: string) => {
     const previous = currentSnapshot.archiveItems ?? [];
     setTargetSnapshot((prev) => ({
@@ -767,6 +791,7 @@ export default function App() {
               onToggleDemoMode={setIsDemoMode}
               onSaveDailyThought={handleSaveDailyThought}
               onToggleHabit={handleToggleHabit}
+              onCaptureClip={handleCreateArchiveAsset}
               onOpenCreateEntry={() => setEntryModalOpen(true)}
               onOpenCreateProject={() => setProjectModalOpen(true)}
               onStartFocusForProject={handleStartFocusForProject}
@@ -801,10 +826,14 @@ export default function App() {
 
           {activeModule === 'laboratorio' && (
             <LaboratorioView
+              uid={isDemoMode ? 'demo' : user.uid}
               episodes={currentSnapshot.episodes}
               archiveItems={currentSnapshot.archiveItems ?? []}
               onSaveEpisode={handleSaveEpisode}
               onDeleteEpisode={handleDeleteEpisode}
+              onCreateAsset={handleCreateArchiveAsset}
+              onUpdateAsset={handleUpdateArchiveAsset}
+              onDeleteAsset={handleDeleteArchiveAsset}
             />
           )}
 
@@ -813,6 +842,7 @@ export default function App() {
               uid={isDemoMode ? 'demo' : user.uid}
               items={currentSnapshot.archiveItems ?? []}
               onCreateAsset={handleCreateArchiveAsset}
+              onUpdateAsset={handleUpdateArchiveAsset}
               onDeleteAsset={handleDeleteArchiveAsset}
             />
           )}

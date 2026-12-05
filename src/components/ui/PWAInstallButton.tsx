@@ -7,8 +7,15 @@ interface PWAInstallButtonProps {
 }
 
 export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
-  const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const {
+    isInstallable,
+    isInstalled,
+    isIOS,
+    isAndroid,
+    isInAppBrowser,
+    install,
+  } = usePWAInstall();
+  const [showGuide, setShowGuide] = useState(false);
 
   if (isInstalled) {
     return compact ? null : (
@@ -38,7 +45,7 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
       <>
         <button
           type="button"
-          onClick={() => setShowIOSGuide(true)}
+          onClick={() => setShowGuide(true)}
           className={`inline-flex items-center gap-2 border border-[#F2F0E9]/20 text-[#F2F0E9] hover:border-[#F5C400] hover:text-[#F5C400] transition-colors whitespace-nowrap ${
             compact ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2.5 min-h-[42px] text-xs'
           }`}
@@ -47,7 +54,7 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
           <span>Instalar en iOS</span>
         </button>
 
-        {showIOSGuide && (
+        {showGuide && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
             role="dialog"
@@ -72,7 +79,7 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
               </ol>
               <button
                 type="button"
-                onClick={() => setShowIOSGuide(false)}
+                onClick={() => setShowGuide(false)}
                 className="mt-5 w-full py-2.5 bg-[#F5C400] text-[#0A0A0A] text-xs font-semibold"
               >
                 Entendido
@@ -87,8 +94,40 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
   if (compact) return null;
 
   return (
-    <span className="font-mono text-xs text-[#777777]">
-      Disponible para instalar desde Chrome/Edge/Android cuando el navegador lo habilite.
-    </span>
+    <div className="space-y-3 border border-[#F2F0E9]/10 bg-[#0A0A0A] p-4">
+      {isInAppBrowser && (
+        <p className="font-mono text-[11px] text-[#F5C400] leading-relaxed">
+          Abriste la app dentro de un navegador interno (WhatsApp, Telegram u otro). Pulsa{' '}
+          <span className="text-[#F2F0E9]">⋮ → Abrir en Chrome</span> para habilitar la instalación directa.
+        </p>
+      )}
+
+      <p className="font-mono text-[11px] text-[#F2F0E9]">
+        {isAndroid
+          ? 'INSTALACIÓN MANUAL EN ANDROID (CHROME / EDGE)'
+          : 'INSTALACIÓN MANUAL EN CHROME / EDGE'}
+      </p>
+
+      {isAndroid ? (
+        <ol className="space-y-1.5 text-xs text-[#777777] list-decimal list-inside leading-relaxed">
+          <li>
+            Toca el menú <span className="text-[#F2F0E9]">⋮</span> en la esquina superior derecha de Chrome.
+          </li>
+          <li>
+            Elige <span className="text-[#F2F0E9]">Instalar aplicación</span> o{' '}
+            <span className="text-[#F2F0E9]">Añadir a la pantalla de inicio</span>.
+          </li>
+          <li>
+            Confirma pulsando <span className="text-[#F2F0E9]">Instalar</span>.
+          </li>
+        </ol>
+      ) : (
+        <p className="text-xs text-[#777777] leading-relaxed">
+          En Chrome o Edge, abre el menú <span className="text-[#F2F0E9]">⋮</span> (o el icono de instalar en la barra de direcciones) y selecciona{' '}
+          <span className="text-[#F2F0E9]">Instalar REGISTRO CERO</span>. Si estás en Android, abre esta misma URL en Chrome y toca{' '}
+          <span className="text-[#F2F0E9]">⋮ → Añadir a la pantalla de inicio → Instalar</span>.
+        </p>
+      )}
+    </div>
   );
 }

@@ -692,6 +692,9 @@ export const userWorkspaceService = {
           code: String(data.code || 'EP-01'),
           title: String(data.title || ''),
           description: String(data.description || ''),
+          ...(typeof data.hookText === 'string' ? { hookText: data.hookText } : {}),
+          ...(typeof data.ctaText === 'string' ? { ctaText: data.ctaText } : {}),
+          ...(typeof data.targetWpm === 'number' ? { targetWpm: data.targetWpm } : {}),
           script: String(data.script || ''),
           productionNotes: String(data.productionNotes || ''),
           stage: data.stage || 'IDEA',
@@ -726,12 +729,24 @@ export const userWorkspaceService = {
       DB_FIELD_LIMITS.maxLinkedAssetsCount
     );
 
+    const clampedWpm =
+      typeof episode.targetWpm === 'number'
+        ? Math.max(80, Math.min(240, Math.round(episode.targetWpm)))
+        : 150;
+
     const common = {
       code: episode.code.trim().slice(0, DB_FIELD_LIMITS.codeMaxLength),
       title: episode.title.trim().slice(0, DB_FIELD_LIMITS.titleMaxLength),
       description: (episode.description || '')
         .trim()
         .slice(0, DB_FIELD_LIMITS.descriptionMaxLength),
+      hookText: (episode.hookText || '')
+        .trim()
+        .slice(0, DB_FIELD_LIMITS.hookTextMaxLength),
+      ctaText: (episode.ctaText || '')
+        .trim()
+        .slice(0, DB_FIELD_LIMITS.ctaTextMaxLength),
+      targetWpm: clampedWpm,
       script: (episode.script || '').slice(0, DB_FIELD_LIMITS.scriptMaxLength),
       productionNotes: (episode.productionNotes || '').slice(
         0,
@@ -805,6 +820,17 @@ export const userWorkspaceService = {
           ...(typeof data.linkedEpisodeCode === 'string'
             ? { linkedEpisodeCode: data.linkedEpisodeCode }
             : {}),
+          ...(typeof data.durationSeconds === 'number'
+            ? { durationSeconds: data.durationSeconds }
+            : {}),
+          ...(data.clipRole ? { clipRole: data.clipRole } : {}),
+          ...(typeof data.trimStartSec === 'number'
+            ? { trimStartSec: data.trimStartSec }
+            : {}),
+          ...(typeof data.trimEndSec === 'number'
+            ? { trimEndSec: data.trimEndSec }
+            : {}),
+          ...(data.aspectRatio ? { aspectRatio: data.aspectRatio } : {}),
           hasLocalBlob: Boolean(data.hasLocalBlob),
           createdAt: timestampToIso(data.createdAt),
         };
@@ -858,6 +884,32 @@ export const userWorkspaceService = {
               .slice(0, DB_FIELD_LIMITS.codeMaxLength),
           }
         : {}),
+      ...(typeof asset.durationSeconds === 'number'
+        ? {
+            durationSeconds: Math.max(
+              0,
+              Math.min(3600, Number(asset.durationSeconds.toFixed(2)))
+            ),
+          }
+        : {}),
+      ...(asset.clipRole ? { clipRole: asset.clipRole } : {}),
+      ...(typeof asset.trimStartSec === 'number'
+        ? {
+            trimStartSec: Math.max(
+              0,
+              Math.min(3600, Number(asset.trimStartSec.toFixed(2)))
+            ),
+          }
+        : {}),
+      ...(typeof asset.trimEndSec === 'number'
+        ? {
+            trimEndSec: Math.max(
+              0,
+              Math.min(3600, Number(asset.trimEndSec.toFixed(2)))
+            ),
+          }
+        : {}),
+      ...(asset.aspectRatio ? { aspectRatio: asset.aspectRatio } : {}),
       hasLocalBlob: asset.hasLocalBlob,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -867,6 +919,60 @@ export const userWorkspaceService = {
       await setDoc(doc(db, 'users', uid, 'archive', docId), payload);
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, path);
+    }
+  },
+
+  async updateArchiveAsset(uid: string, asset: ArchiveAssetItem): Promise<void> {
+    const docId = sanitizeId(asset.id);
+    const path = FIRESTORE_PATHS.archiveDoc(uid, docId);
+    const sanitizedTags = asset.tags
+      .map((t) => t.trim().slice(0, DB_FIELD_LIMITS.tagMaxLength))
+      .filter(Boolean)
+      .slice(0, DB_FIELD_LIMITS.tagsMaxCount);
+
+    const updatePayload: Record<string, unknown> = {
+      title: asset.title.trim().slice(0, DB_FIELD_LIMITS.titleMaxLength),
+      folder:
+        asset.folder.trim().slice(0, DB_FIELD_LIMITS.folderMaxLength) ||
+        'General',
+      category: asset.category,
+      tags: sanitizedTags,
+      notes: asset.notes.trim().slice(0, 1000),
+      linkedEpisodeCode: (asset.linkedEpisodeCode || '')
+        .trim()
+        .slice(0, DB_FIELD_LIMITS.codeMaxLength),
+      updatedAt: serverTimestamp(),
+    };
+
+    if (typeof asset.durationSeconds === 'number') {
+      updatePayload.durationSeconds = Math.max(
+        0,
+        Math.min(3600, Number(asset.durationSeconds.toFixed(2)))
+      );
+    }
+    if (asset.clipRole) {
+      updatePayload.clipRole = asset.clipRole;
+    }
+    if (typeof asset.trimStartSec === 'number') {
+      updatePayload.trimStartSec = Math.max(
+        0,
+        Math.min(3600, Number(asset.trimStartSec.toFixed(2)))
+      );
+    }
+    if (typeof asset.trimEndSec === 'number') {
+      updatePayload.trimEndSec = Math.max(
+        0,
+        Math.min(3600, Number(asset.trimEndSec.toFixed(2)))
+      );
+    }
+    if (asset.aspectRatio) {
+      updatePayload.aspectRatio = asset.aspectRatio;
+    }
+
+    try {
+      await updateDoc(doc(db, 'users', uid, 'archive', docId), updatePayload);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
     }
   },
 

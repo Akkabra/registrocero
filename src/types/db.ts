@@ -2,6 +2,8 @@ import type { FieldValue, Timestamp } from 'firebase/firestore';
 import type {
   ArchiveAssetItem,
   ArchiveCategory,
+  ClipAspectRatio,
+  ClipRole,
   DashboardSnapshot,
   EpisodePrompt,
   EpisodeScene,
@@ -52,6 +54,8 @@ export const DB_FIELD_LIMITS = {
   promptTextMaxLength: 3000,
   externalUrlMaxLength: 500,
   activityMaxLength: 200,
+  hookTextMaxLength: 500,
+  ctaTextMaxLength: 300,
 } as const;
 
 export const FIRESTORE_PATHS = {
@@ -207,6 +211,9 @@ export interface EpisodeDoc {
   code: string;
   title: string;
   description: string;
+  hookText?: string;
+  ctaText?: string;
+  targetWpm?: number;
   script: string;
   productionNotes: string;
   stage: EpisodeStage;
@@ -230,6 +237,11 @@ export interface ArchiveAssetDoc {
   promptText?: string;
   externalUrl?: string;
   linkedEpisodeCode?: string;
+  durationSeconds?: number;
+  clipRole?: ClipRole;
+  trimStartSec?: number;
+  trimEndSec?: number;
+  aspectRatio?: ClipAspectRatio;
   hasLocalBlob: boolean;
   createdAt: FirestoreTimestamp;
   updatedAt: FirestoreTimestamp;

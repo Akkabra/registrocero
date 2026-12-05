@@ -63,6 +63,8 @@ export function mapFirebaseAuthError(error: unknown): string {
       return 'Demasiados intentos fallidos. Espera unos minutos antes de reintentar.';
     case 'auth/operation-not-allowed':
       return 'El proveedor Correo/Contraseña aún no está habilitado en Firebase Console (Authentication → Sign-in method → Email/Password).';
+    case 'auth/unauthorized-domain':
+      return 'Este dominio aún no está autorizado en Firebase Console (Authentication → Settings → Authorized domains).';
     case 'auth/popup-closed-by-user':
       return 'Se cerró la ventana de acceso antes de completar la autenticación.';
     case 'auth/popup-blocked':
