@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private identity record for an authenticated REGISTRO CERO user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Private daily thought and workspace preferences owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dailyThought": { "type": "string", "maxLength": 500 },
+        "dailyThoughtUpdatedAt": { "type": "string", "maxLength": 40 },
+        "defaultFocusMinutes": { "type": "number" },
+        "confirmDeletes": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dailyThought", "dailyThoughtUpdatedAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Private personal observation entry stored under the owner user subtree.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "excerpt": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "content": { "type": "string", "maxLength": 12000 },
+        "status": { "type": "string", "enum": ["archivado", "borrador"] },
+        "tags": { "type": "array" },
+        "mood": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "title", "excerpt", "status", "tags", "createdAt", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "Personal habit definition and daily tracking state stored under the owner user subtree.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetFrequency": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "streakDays": { "type": "number" },
+        "lastCompletedDate": { "type": "string", "maxLength": 10 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "targetFrequency", "streakDays", "lastCompletedDate", "active", "createdAt", "updatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "Personal or creative goal with measurable progress.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "progressPercent": { "type": "number" },
+        "category": { "type": "string", "enum": ["Personal", "Audiovisual", "Sistema"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "title", "dueDate", "progressPercent", "category", "createdAt", "updatedAt"]
+    },
+    "MetricLog": {
+      "title": "MetricLog",
+      "description": "Daily self-observation log for energy, focus, and personal notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10 },
+        "energy": { "type": "number" },
+        "focus": { "type": "number" },
+        "mood": { "type": "string", "maxLength": 40 },
+        "observation": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "energy", "focus", "mood", "observation", "createdAt", "updatedAt"]
+    },
+    "ProjectRecord": {
+      "title": "ProjectRecord",
+      "description": "Personal or audiovisual project tracked under the owner user subtree.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["PENDIENTE", "EN CURSO", "EN PAUSA", "COMPLETADO"] },
+        "domain": { "type": "string", "enum": ["Audiovisual", "Personal", "Archivo"] },
+        "priority": { "type": "string", "enum": ["ALTA", "MEDIA", "BAJA"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "tasks": { "type": "array" },
+        "completedTasks": { "type": "number" },
+        "totalTasks": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "title", "status", "domain", "completedTasks", "totalTasks", "dueDate", "createdAt", "updatedAt"]
+    },
+    "Episode": {
+      "title": "Episode",
+      "description": "Audiovisual production episode in Laboratorio Creativo.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "script": { "type": "string", "maxLength": 16000 },
+        "productionNotes": { "type": "string", "maxLength": 3000 },
+        "stage": { "type": "string", "enum": ["IDEA", "GUION", "STORYBOARD", "PRODUCCIÓN", "EDICIÓN", "TERMINADO"] },
+        "estimatedDuration": { "type": "string", "maxLength": 20 },
+        "scenes": { "type": "array" },
+        "aiPrompts": { "type": "array" },
+        "linkedAssetIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "title", "description", "script", "productionNotes", "stage", "estimatedDuration", "scenes", "aiPrompts", "linkedAssetIds", "createdAt", "updatedAt"]
+    },
+    "ArchiveAsset": {
+      "title": "ArchiveAsset",
+      "description": "Creative library asset metadata stored in Firestore with optional local IndexedDB binary.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "folder": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "enum": ["Imagen", "Ilustración", "Personaje", "Animación", "Audio", "SFX", "Logotipo", "Referencia", "Prompt", "Documento"] },
+        "tags": { "type": "array" },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "promptText": { "type": "string", "maxLength": 3000 },
+        "externalUrl": { "type": "string", "maxLength": 500 },
+        "linkedEpisodeCode": { "type": "string", "maxLength": 20 },
+        "hasLocalBlob": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "folder", "category", "tags", "mimeType", "sizeBytes", "notes", "hasLocalBlob", "createdAt", "updatedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Logged deep focus timer session.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "durationMinutes": { "type": "number" },
+        "activity": { "type": "string", "maxLength": 200 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectTitle": { "type": "string", "maxLength": 160 },
+        "date": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "durationMinutes", "activity", "projectId", "projectTitle", "date", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private PII profile for the authenticated user."
+    },
+    "/users/{userId}/private/preferences": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Private daily thought and workspace preferences."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Private journal entries owned by {userId}."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "Private personal habits owned by {userId}."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/Goal" },
+      "description": "Personal and creative goals owned by {userId}."
+    },
+    "/users/{userId}/metricLogs/{logId}": {
+      "schema": { "$ref": "#/entities/MetricLog" },
+      "description": "Daily energy and focus self-observation logs owned by {userId}."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectRecord" },
+      "description": "Personal and audiovisual projects owned by {userId}."
+    },
+    "/users/{userId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/Episode" },
+      "description": "Audiovisual production episodes owned by {userId}."
+    },
+    "/users/{userId}/archive/{assetId}": {
+      "schema": { "$ref": "#/entities/ArchiveAsset" },
+      "description": "Creative archive asset records owned by {userId}."
+    },
+    "/users/{userId}/focusSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "Logged focus timer sessions owned by {userId}."
+    }
+  }
+}

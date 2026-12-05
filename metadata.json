@@ -1,0 +1,6 @@
+{
+  "name": "REGISTRO CERO",
+  "description": "Sistema personal y estudio creativo. Diario privado, métricas, laboratorio audiovisual, archivo y gestión de proyectos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
